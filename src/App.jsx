@@ -76,11 +76,26 @@ const kanban = [
 ]
 
 const whatsappNumber = '556199545246'
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, '')
 
 function goTo(path) {
-  window.history.pushState({}, '', path)
+  window.history.pushState({}, '', `${basePath}${path}`)
   window.dispatchEvent(new PopStateEvent('popstate'))
   window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+function getRoutePath() {
+  const path = window.location.pathname
+
+  if (basePath && path.startsWith(basePath)) {
+    return path.slice(basePath.length) || '/'
+  }
+
+  return path
+}
+
+function assetPath(path) {
+  return `${basePath}${path}`
 }
 
 function Brand({ light = false, markOnly = false, to = '/' }) {
@@ -98,7 +113,7 @@ function Brand({ light = false, markOnly = false, to = '/' }) {
     >
       <img
         className={markOnly ? 'brand-symbol-logo' : 'brand-logo'}
-        src={markOnly ? (light ? '/logo-symbol-white.png' : '/logo-symbol-blue.png') : '/logo-ra-construtora.png'}
+        src={assetPath(markOnly ? (light ? '/logo-symbol-white.png' : '/logo-symbol-blue.png') : '/logo-ra-construtora.png')}
         alt="R A Construtora - Construção e Reforma"
       />
     </a>
@@ -117,7 +132,7 @@ function SiteHeader() {
           <a href="#servicos">Serviços</a>
           <a href="#projetos">Projetos</a>
           <a href="#sobre">Sobre</a>
-          <a href="/login" onClick={(event) => { event.preventDefault(); goTo('/login') }}>Login</a>
+          <a href={assetPath('/login')} onClick={(event) => { event.preventDefault(); goTo('/login') }}>Login</a>
         </nav>
         <a className="btn primary header-cta" href="#orcamento">
           Solicitar orçamento
@@ -166,7 +181,7 @@ function LandingPage() {
         <section className="hero-section" id="inicio">
           <div className="container hero-grid">
             <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55 }}>
-              <img className="hero-symbol" src="/logo-symbol-blue.png" alt="" aria-hidden="true" />
+              <img className="hero-symbol" src={assetPath('/logo-symbol-blue.png')} alt="" aria-hidden="true" />
               <span className="eyebrow">R A Construtora</span>
               <h1>
                 Construímos projetos. <span>Entregamos confiança.</span>
@@ -282,7 +297,7 @@ function LandingPage() {
         </section>
 
         <section className="cta-band">
-          <img className="band-symbol" src="/logo-symbol-white.png" alt="" aria-hidden="true" />
+          <img className="band-symbol" src={assetPath('/logo-symbol-white.png')} alt="" aria-hidden="true" />
           <div className="container cta-inner">
             <div>
               <h2>Pensando em construir ou reformar?</h2>
@@ -367,7 +382,7 @@ function LoginPage() {
             <Brand light markOnly />
             <span>R A Construtora</span>
           </div>
-          <img className="login-symbol" src="/logo-symbol-white.png" alt="" aria-hidden="true" />
+          <img className="login-symbol" src={assetPath('/logo-symbol-white.png')} alt="" aria-hidden="true" />
         </div>
         <div className="login-panel">
           <div className="symbol-lockup">
@@ -394,7 +409,7 @@ function AdminPage() {
             <Brand light markOnly />
             <span>R A Construtora</span>
           </div>
-          <img className="sidebar-symbol" src="/logo-symbol-white.png" alt="" aria-hidden="true" />
+          <img className="sidebar-symbol" src={assetPath('/logo-symbol-white.png')} alt="" aria-hidden="true" />
           {[
             [LayoutDashboard, 'Dashboard'],
             [Users, 'Leads'],
@@ -403,7 +418,7 @@ function AdminPage() {
             [Building2, 'Projetos'],
             [PieChart, 'Relatórios'],
           ].map(([Icon, label], index) => (
-            <a className={index === 0 ? 'active' : ''} href="/admin" key={label}><Icon size={18} />{label}</a>
+            <a className={index === 0 ? 'active' : ''} href={assetPath('/admin')} key={label}><Icon size={18} />{label}</a>
           ))}
         </aside>
         <div className="dashboard">
@@ -472,10 +487,10 @@ function Footer() {
 }
 
 function App() {
-  const [path, setPath] = useState(window.location.pathname)
+  const [path, setPath] = useState(getRoutePath())
 
   useEffect(() => {
-    const handleRouteChange = () => setPath(window.location.pathname)
+    const handleRouteChange = () => setPath(getRoutePath())
     window.addEventListener('popstate', handleRouteChange)
     return () => window.removeEventListener('popstate', handleRouteChange)
   }, [])
